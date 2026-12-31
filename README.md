@@ -1,27 +1,24 @@
-# Internet Monitor
+# Linux Network Monitor
 
-Lightweight Linux internet usage monitor with:
+**A live terminal dashboard with a history you can query after a traffic spike.**
 
-- live colorful terminal dashboard by default
-- interactive report menu with `-m`
-- interface-wise traffic tracking
-- best-effort `domain` and `ip` evidence over time
-- SQLite-backed historical reporting
-- `systemd` service support
-- installable CLI at `/usr/local/bin/internet-monitor`
+## Why I built it
 
-## What It Does
+A live speed meter tells me what’s happening right now. By the time I notice a large transfer, the connection may already be gone. I wanted to look back at a specific time window, compare upload and download totals, and see which connections were active.
 
-This project records network usage from Linux interface counters and stores supporting `domain` / `ip` evidence from active connections plus reverse DNS.
+## Investigate a spike
 
-It does **not** capture packets.
+Suppose your laptop used more data than expected during a meeting. With the collector running during that period, open `internet-monitor -m`, select the time window and interface, then review the totals and connection history. Export the report as CSV or JSON if you want to compare it with another day.
 
-That means:
+| Question | How the monitor answers it |
+| --- | --- |
+| How much data moved? | It samples Linux network counters and adds the positive changes between consecutive readings for each interface. |
+| Which connections were visible? | It records remote IP addresses and attempts reverse DNS lookups. Unresolved names appear as `N/A`. |
+| What can I conclude? | The counters measure interface traffic. A domain appearing during a spike is a clue. The monitor cannot attribute a specific byte count to that domain. |
 
-- interface usage totals are the source of truth
-- domain attribution is best-effort
-- if a domain cannot be resolved, it stores `domain = N/A`
-- if needed, the report still shows the remote IP
+The collector stores samples in SQLite and can run as a systemd service. It reads counters and connection metadata without capturing packet contents.
+
+[Installation](#installation) · [CLI reference](#cli-reference) · [Database maintenance](#database-maintenance)
 
 ## Main Behavior
 
